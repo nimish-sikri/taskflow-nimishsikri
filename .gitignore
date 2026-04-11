@@ -1,0 +1,9 @@
+.env
+backend/server
+frontend/dist
+frontend/node_modules
+node_modules
+*.exe
+*.dll
+*.so
+*.dylib
