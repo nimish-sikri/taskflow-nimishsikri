@@ -18,6 +18,10 @@ func (s TaskStatus) Valid() bool {
 	return false
 }
 
+func (t Task) IsAssigned() bool {
+      return t.AssigneeID != nil
+}
+
 type TaskPriority string
 
 const (
