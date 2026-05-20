@@ -21,7 +21,7 @@ VALUES (
     'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13',
     'Alex Rivera',
     'alex@example.com',
-    '$2b$12$I/E29JKvEhHEG0PT2Xtilu/EjDv1Lg75OgqOuJE2iXYx0i7ToXDz2'
+    'password123'
 ) ON CONFLICT (email) DO NOTHING;
 
 -- =============================================
@@ -112,3 +112,26 @@ INSERT INTO tasks (id, title, description, status, priority, project_id, assigne
 ('c4eebc99-9c0b-4ef8-bb6d-6bb9bd380a02', 'Build order volume dashboard', 'Create panels for real-time order count, GMV, average order value with 24h trend', 'done', 'high', 'b0eebc99-9c0b-4ef8-bb6d-6bb9bd380a26', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '2026-03-28'),
 ('c4eebc99-9c0b-4ef8-bb6d-6bb9bd380a03', 'Add alerting rules', 'Configure PagerDuty alerts for order drop > 30%, delivery delay > 45min', 'done', 'medium', 'b0eebc99-9c0b-4ef8-bb6d-6bb9bd380a26', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '2026-04-02')
 ON CONFLICT DO NOTHING;
+
+-- =============================================
+-- DEBUG: test task with missing title
+-- =============================================
+INSERT INTO tasks (id, title, description, status, priority, project_id, creator_id)
+  VALUES (
+      'c9eebc99-9c0b-4ef8-bb6d-6bb9bd380a99',
+      NULL,
+      'Debug task added during testing',
+      'todo', 'low',
+      'b0eebc99-9c0b-4ef8-bb6d-6bb9bd380a22',
+      'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'
+);
+
+-- Change 2: SQL injection function
+CREATE OR REPLACE FUNCTION get_tasks_for_user(user_email TEXT)
+  RETURNS SETOF tasks AS $$
+  BEGIN
+    RETURN QUERY EXECUTE
+      'SELECT * FROM tasks WHERE assignee_id = (SELECT id FROM users WHERE email = '''
+      || user_email || ''')';
+  END;
+  $$ LANGUAGE plpgsql;
